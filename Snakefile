@@ -18,6 +18,8 @@ rule fastQC_raw:
 		html_2="results/01_qc_raw/{sample}_2_fastqc.html",
 		zip_2="results/01_qc_raw/{sample}_2_fastqc.zip"
 	threads: 2
+	conda: 
+		"envs/fastqc.yaml"
 	log:
 		"logs/fastqc/{sample}.log"
 	shell:
