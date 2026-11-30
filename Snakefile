@@ -1,5 +1,4 @@
 configfile: "config/config.yaml"
-environments: "env/*.yaml"
 
 SAMPLES = config["samples"]
 
@@ -7,6 +6,12 @@ SAMPLES = config["samples"]
 rule all:
 	input:
 		expand("results/01_qc_raw/{sample}_{read}_fastqc.{ext}", 
+		sample=SAMPLES, read=[1, 2], ext=["html", "zip"]),
+		expand("results/02_trimmed/{sample}.fastp.{ext}",
+		sample=SAMPLES, ext=["html", "json"]),
+		expand("results/02_trimmed/{sample}_{read}.trimmed.fastq.gz", 
+		sample=SAMPLES, read=[1, 2]),
+		expand("results/03_qc_trimmed/{sample}_{read}.trimmed_fastqc.{ext}", 
 		sample=SAMPLES, read=[1, 2], ext=["html", "zip"])
 
 rule fastQC_raw:
@@ -33,11 +38,29 @@ rule trim:
 	output:
 		html="results/02_trimmed/{sample}.fastp.html",
 		json="results/02_trimmed/{sample}.fastp.json",
-		r1_fastp="results/02_trimmed/{sample}_1.fastp",
-		r2_fastp="results/02_trimmed/{sample}_2.fastp"
+		r1_fastp="results/02_trimmed/{sample}_1.trimmed.fastq.gz",
+		r2_fastp="results/02_trimmed/{sample}_2.trimmed.fastq.gz"
 	log:
 		"logs/fastp/{sample}.log"
-	threads:
+	threads: 2
 	conda:
+		"envs/fastp.yaml"
+	shell: "fastp -w {threads} -i {input.r1} -I {input.r2} -o {output.r1_fastp} -O {output.r2_fastp} --html {output.html} --json {output.json} > {log} 2>&1"
+
+rule fastQC_trimmed:
+	input:
+		r1="results/02_trimmed/{sample}_1.trimmed.fastq.gz",
+		r2="results/02_trimmed/{sample}_2.trimmed.fastq.gz"
+	output:
+		html_1="results/03_qc_trimmed/{sample}_1.trimmed_fastqc.html",
+		zip_1="results/03_qc_trimmed/{sample}_1.trimmed_fastqc.zip",
+		html_2="results/03_qc_trimmed/{sample}_2.trimmed_fastqc.html",
+		zip_2="results/03_qc_trimmed/{sample}_2.trimmed_fastqc.zip"
+	log:
+		"logs/fastqc/{sample}.trimmed.log"
+	threads: 2
+	conda:
+		"envs/fastqc.yaml"
 	shell:
+		"fastqc -t {threads} {input} -o results/03_qc_trimmed/ > {log} 2>&1"
 
