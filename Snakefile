@@ -2,7 +2,6 @@ configfile: "config/config.yaml"
 
 SAMPLES = config["samples"]
 
-
 rule all:
 	input:
 		expand("results/01_qc_raw/{sample}_{read}_fastqc.{ext}", 
@@ -64,3 +63,45 @@ rule fastQC_trimmed:
 	shell:
 		"fastqc -t {threads} {input} -o results/03_qc_trimmed/ > {log} 2>&1"
 
+
+#Iš genomo padaromas indeksas
+rule hisat2_index:
+	input:
+		genome="data/reference/GRCh38.primary_assembly.genome.fa.gz"
+	output:
+		expand("results/00_index/hisat2/genome.{i}.ht2", i=range(1,9))
+	params:
+		prefix="results/00_index/hisat2/genome"
+	log:
+		"logs/hisat2/index.log"
+	threads: 4
+	conda:
+		"envs/hisat2_samtools.yaml"
+	shell:
+		"hisat2-build -p {threads} {input.genome} {params.prefix} > {log} 2>&1"
+	
+
+#Lygina skaitymus su genomu
+rule hisat2_align:
+		input:
+		genome="data/reference/GRCh38.primary_assembly.genome.fa.gz"
+		r1=""
+		r1=""
+		r1=""
+		r1=""
+		r1=""
+	output:
+
+	log:
+
+	threads:
+
+	conda:
+
+	shell:
+		""
+	
+
+
+rule 
+	
