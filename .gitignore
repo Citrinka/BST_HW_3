@@ -5,3 +5,5 @@ logs/
 *.bam
 *.sam
 *.fastq.gz
+*.save
+*.swp
