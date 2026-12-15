@@ -69,6 +69,12 @@ rule fastQC_trimmed:
 		"fastqc -t {threads} {input} -o results/03_qc_trimmed/ > {log} 2>&1"
 
 
+rule gunzip_genome:
+    input:  genomo .fa.gz
+    output: genomo .fa
+    shell:  "gunzip -c {input} > {output}"
+
+
 #Iš genomo padaromas indeksas
 rule hisat2_index:
 	input:
