@@ -3,8 +3,8 @@
 #SBATCH --chdir=/scratch/lustre/home/keku0977/src/StudDardai_2026/HW_3
 #SBATCH --job-name=run_snakemake_file
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=8G
-#SBATCH --time=03:00:00
+#SBATCH --mem=32G
+#SBATCH --time=04:00:00
 #SBATCH --output=logs/slurm_%j.out
 
 set -eo pipefail
