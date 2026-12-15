@@ -81,7 +81,7 @@ rule gunzip_genome:
 #Iš genomo padaromas indeksas
 rule hisat2_index:
 	input:
-		genome="data/reference/GRCh38.primary_assembly.genome.fa.gz"
+		genome="data/reference/GRCh38.primary_assembly.genome.fa"
 	output:
 		expand("results/00_index/hisat2/genome.{i}.ht2", i=range(1,9))
 	params:
