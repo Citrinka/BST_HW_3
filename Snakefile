@@ -70,9 +70,12 @@ rule fastQC_trimmed:
 
 
 rule gunzip_genome:
-    input:  genomo .fa.gz
-    output: genomo .fa
-    shell:  "gunzip -c {input} > {output}"
+	input:
+		"data/reference/GRCh38.primary_assembly.genome.fa.gz"
+	output:
+		"data/reference/GRCh38.primary_assembly.genome.fa"
+	shell:
+		"gunzip -c {input} > {output}"
 
 
 #Iš genomo padaromas indeksas
