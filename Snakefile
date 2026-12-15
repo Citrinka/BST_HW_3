@@ -11,7 +11,10 @@ rule all:
 		expand("results/02_trimmed/{sample}_{read}.trimmed.fastq.gz", 
 		sample=SAMPLES, read=[1, 2]),
 		expand("results/03_qc_trimmed/{sample}_{read}.trimmed_fastqc.{ext}", 
-		sample=SAMPLES, read=[1, 2], ext=["html", "zip"])
+		sample=SAMPLES, read=[1, 2], ext=["html", "zip"]),
+		expand("results/00_index/hisat2/genome.{i}.ht2",
+		i=range(1,9))
+
 
 rule fastQC_raw:
 	input:
@@ -30,6 +33,7 @@ rule fastQC_raw:
 	shell:
 		"fastqc -t {threads} {input} -o results/01_qc_raw/ > {log} 2>&1"
 
+
 rule trim:
 	input:
 		r1="data/raw/{sample}_1.fastq.gz",
@@ -45,6 +49,7 @@ rule trim:
 	conda:
 		"envs/fastp.yaml"
 	shell: "fastp -w {threads} -i {input.r1} -I {input.r2} -o {output.r1_fastp} -O {output.r2_fastp} --html {output.html} --json {output.json} > {log} 2>&1"
+
 
 rule fastQC_trimmed:
 	input:
@@ -82,26 +87,8 @@ rule hisat2_index:
 	
 
 #Lygina skaitymus su genomu
-rule hisat2_align:
-		input:
-		genome="data/reference/GRCh38.primary_assembly.genome.fa.gz"
-		r1=""
-		r1=""
-		r1=""
-		r1=""
-		r1=""
-	output:
-
-	log:
-
-	threads:
-
-	conda:
-
-	shell:
-		""
-	
-
-
-rule 
+#rule hisat2_align:
+#		input:
+#		genome="data/reference/GRCh38.primary_assembly.genome.fa.gz"
+#		r1=""
 	
