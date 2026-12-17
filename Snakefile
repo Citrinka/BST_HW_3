@@ -13,7 +13,9 @@ rule all:
 		expand("results/03_qc_trimmed/{sample}_{read}.trimmed_fastqc.{ext}", 
 		sample=SAMPLES, read=[1, 2], ext=["html", "zip"]),
 		expand("results/00_index/hisat2/genome.{i}.ht2",
-		i=range(1,9))
+		i=range(1,9)),
+		expand("results/04_aligned/{sample}.sorted.bam", sample=SAMPLES),
+		expand("results/04_aligned/{sample}.sorted.bam.bai", sample=SAMPLES),
 
 
 rule fastQC_raw:
@@ -96,8 +98,22 @@ rule hisat2_index:
 	
 
 #Lygina skaitymus su genomu
-#rule hisat2_align:
-#		input:
-#		genome="data/reference/GRCh38.primary_assembly.genome.fa.gz"
-#		r1=""
-	
+rule hisat2_align:
+	input:
+		r1="results/02_trimmed/{sample}_1.trimmed.fastq.gz",
+		r2="results/02_trimmed/{sample}_2.trimmed.fastq.gz",
+		index=expand("results/00_index/hisat2/genome.{i}.ht2", i=range(1,9))
+	output:
+		bam="results/04_aligned/{sample}.sorted.bam",
+		bai="results/04_aligned/{sample}.sorted.bam.bai"
+	params:
+		prefix="results/00_index/hisat2/genome"
+	log:
+		"logs/hisat2/{sample}.align.log"
+	threads: 4
+	conda:
+		"envs/hisat2_samtools.yaml"
+	shell:
+		"hisat2 -p {threads} -x {params.prefix} -1 {input.r1} -2 {input.r2} 2> {log} "
+		"| samtools sort -@ 2 -o {output.bam} - "
+		"&& samtools index {output.bam}"
