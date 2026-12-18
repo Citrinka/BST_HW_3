@@ -16,7 +16,8 @@ rule all:
 		i=range(1,9)),
 		expand("results/04_aligned/{sample}.sorted.bam", sample=SAMPLES),
 		expand("results/04_aligned/{sample}.sorted.bam.bai", sample=SAMPLES),
-
+		"results/05_counts/gene_counts.txt",
+		"results/05_counts/gene_counts.txt.summary"
 
 rule fastQC_raw:
 	input:
@@ -117,3 +118,19 @@ rule hisat2_align:
 		"hisat2 -p {threads} -x {params.prefix} -1 {input.r1} -2 {input.r2} 2> {log} "
 		"| samtools sort -@ 2 -o {output.bam} - "
 		"&& samtools index {output.bam}"
+
+
+rule featurecounts:
+	input:
+		bams=expand("results/04_aligned/{sample}.sorted.bam", sample=SAMPLES),
+		annotations="data/reference/gencode.v50.annotation.gtf.gz"
+	output:
+		counts="results/05_counts/gene_counts.txt",
+		summary="results/05_counts/gene_counts.txt.summary"
+	log:
+		"logs/featurecounts/featurecounts.log"
+	threads: 4
+	conda:
+		"envs/subread.yaml"
+	shell:
+		"featureCounts -p --countReadPairs -s 0 -T {threads} -a {input.annotations} -o {output.counts} {input.bams} > {log} 2>&1"
