@@ -3,4 +3,4 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - bioconda::subread=2.0.2
+  - bioconda::subread=2.0.3
