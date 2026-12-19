@@ -19,7 +19,8 @@ rule all:
 		"results/05_counts/gene_counts.txt",
 		"results/05_counts/gene_counts.txt.summary",
 		"results/00_index/kallisto/transcript.idx",
-		expand("results/06_kallisto/{sample}/abundance.tsv", sample=SAMPLES)
+		expand("results/06_kallisto/{sample}/abundance.tsv", sample=SAMPLES),
+		expand("results/07_rseqc/bam_stat/{sample}.bam_stat.txt", sample=SAMPLES)
 
 
 rule fastQC_raw:
@@ -172,3 +173,16 @@ rule kallisto_quant:
 		"kallisto quant -t {threads} -i {input.index} -o {params.outdir} {input.r1_fastp} {input.r2_fastp} > {log} 2>&1"
 
 
+rule rseqc_bam_stat:
+	input:
+		bams="results/04_aligned/{sample}.sorted.bam"
+	output:
+		bam_stat="results/07_rseqc/bam_stat/{sample}.bam_stat.txt"
+	log:
+		"logs/rseqc/{sample}.bam_stat.log"
+	conda:
+		"envs/rseqc.yaml"
+	shell:
+		"bam_stat.py -i {input.bams} > {output.bam_stat} 2> {log}"
+
+		
