@@ -134,3 +134,19 @@ rule featurecounts:
 		"envs/subread.yaml"
 	shell:
 		"featureCounts -p --countReadPairs -s 0 -T {threads} -a {input.annotations} -o {output.counts} {input.bams} > {log} 2>&1"
+
+
+rule kallisto:
+	input:
+
+	output:
+
+	log:
+
+	threads: 4
+
+	conda:
+
+	shell:
+
+	
