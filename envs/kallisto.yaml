@@ -1,0 +1,6 @@
+name: kallisto
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bioconda::kallisto=0.52.0
