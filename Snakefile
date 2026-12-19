@@ -185,4 +185,17 @@ rule rseqc_bam_stat:
 	shell:
 		"bam_stat.py -i {input.bams} > {output.bam_stat} 2> {log}"
 
-		
+rule gtf_to_bed:
+	input:
+		gtf="data/reference/gencode.v50.annotation.gtf.gz"
+	output:
+		bed="data/reference/gencode.v50.annotation.bed"
+	log:
+		"logs/ucsc/gtf_to_bed.log"
+	conda:
+		"envs/ucsc.yaml"
+	shell:
+		"gunzip -c {input.gtf} > {output.bed}.tmp.gtf && "
+		"gtfToGenePred -genePredExt {output.bed}.tmp.gtf {output.bed}.tmp.genePred > {log} 2>&1 && "
+		"genePredToBed {output.bed}.tmp.genePred {output.bed} >> {log} 2>&1 && "
+		"rm {output.bed}.tmp.gtf {output.bed}.tmp.genePred"
