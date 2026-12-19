@@ -21,7 +21,8 @@ rule all:
 		"results/00_index/kallisto/transcript.idx",
 		expand("results/06_kallisto/{sample}/abundance.tsv", sample=SAMPLES),
 		expand("results/07_rseqc/bam_stat/{sample}.bam_stat.txt", sample=SAMPLES),
-		"data/reference/gencode.v50.annotation.bed"
+		"data/reference/gencode.v50.annotation.bed",
+		expand("results/07_rseqc/infer_experiment/{sample}.infer_experiment.txt", sample=SAMPLES)
 
 
 
@@ -201,3 +202,17 @@ rule gtf_to_bed:
 		"gtfToGenePred -genePredExt {output.bed}.tmp.gtf {output.bed}.tmp.genePred > {log} 2>&1 && "
 		"genePredToBed {output.bed}.tmp.genePred {output.bed} >> {log} 2>&1 && "
 		"rm {output.bed}.tmp.gtf {output.bed}.tmp.genePred"
+
+
+rule rseqc_infer_experiment:
+	input:
+		bam="results/04_aligned/{sample}.sorted.bam",
+		bed="data/reference/gencode.v50.annotation.bed"
+	output:
+		"results/07_rseqc/infer_experiment/{sample}.infer_experiment.txt"
+	log:
+		"logs/rseqc/{sample}.infer_experiment.log"
+	conda:
+		"envs/rseqc.yaml"
+	shell:
+		"infer_experiment.py -r {input.bed} -i {input.bam} > {output} 2> {log}"
