@@ -17,8 +17,9 @@ rule all:
 		expand("results/04_aligned/{sample}.sorted.bam", sample=SAMPLES),
 		expand("results/04_aligned/{sample}.sorted.bam.bai", sample=SAMPLES),
 		"results/05_counts/gene_counts.txt",
-		"results/05_counts/gene_counts.txt.summary"
-
+		"results/05_counts/gene_counts.txt.summary",
+		"results/00_index/kallisto/transcript.idx"
+`
 rule fastQC_raw:
 	input:
 		r1="data/raw/{sample}_1.fastq.gz",
@@ -136,17 +137,31 @@ rule featurecounts:
 		"featureCounts -p --countReadPairs -s 0 -T {threads} -a {input.annotations} -o {output.counts} {input.bams} > {log} 2>&1"
 
 
-rule kallisto:
+
+rule kallisto_index:
 	input:
-
+		transcript="data/reference/gencode.v50.transcripts.fa.gz"
 	output:
+		index="results/00_index/kallisto/transcript.idx"
+	log:
+		"logs/kallisto/index.log"
+	threads: 4
+	conda:
+		"envs/kallisto.yaml"
+	shell:
+		"kallisto index -t {threads} -i {output.index} {input.transcript} > {log} 2>&1"
 
+	
+rule kallisto_quant:
+	input:
+		index="results/00_index/kallisto/transcript.idx",
+		r1_fastp="results/02_trimmed/{sample}_1.trimmed.fastq.gz",
+		r2_fastp="results/02_trimmed/{sample}_2.trimmed.fastq.gz"
+	output:
+		abundance
 	log:
 
 	threads: 4
-
 	conda:
 
 	shell:
-
-	
