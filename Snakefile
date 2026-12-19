@@ -20,7 +20,9 @@ rule all:
 		"results/05_counts/gene_counts.txt.summary",
 		"results/00_index/kallisto/transcript.idx",
 		expand("results/06_kallisto/{sample}/abundance.tsv", sample=SAMPLES),
-		expand("results/07_rseqc/bam_stat/{sample}.bam_stat.txt", sample=SAMPLES)
+		expand("results/07_rseqc/bam_stat/{sample}.bam_stat.txt", sample=SAMPLES),
+		"data/reference/gencode.v50.annotation.bed"
+
 
 
 rule fastQC_raw:
