@@ -1,0 +1,7 @@
+name: ucsc
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bioconda::ucsc-gtftogenepred
+  - bioconda::ucsc-genepredtobed
