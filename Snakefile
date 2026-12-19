@@ -22,8 +22,8 @@ rule all:
 		expand("results/06_kallisto/{sample}/abundance.tsv", sample=SAMPLES),
 		expand("results/07_rseqc/bam_stat/{sample}.bam_stat.txt", sample=SAMPLES),
 		"data/reference/gencode.v50.annotation.bed",
-		expand("results/07_rseqc/infer_experiment/{sample}.infer_experiment.txt", sample=SAMPLES)
-
+		expand("results/07_rseqc/infer_experiment/{sample}.infer_experiment.txt", sample=SAMPLES),
+		expand("results/07_rseqc/read_distribution/{sample}.read_distribution.txt", sample=SAMPLES)
 
 
 rule fastQC_raw:
@@ -188,6 +188,7 @@ rule rseqc_bam_stat:
 	shell:
 		"bam_stat.py -i {input.bams} > {output.bam_stat} 2> {log}"
 
+
 rule gtf_to_bed:
 	input:
 		gtf="data/reference/gencode.v50.annotation.gtf.gz"
@@ -216,3 +217,17 @@ rule rseqc_infer_experiment:
 		"envs/rseqc.yaml"
 	shell:
 		"infer_experiment.py -r {input.bed} -i {input.bam} > {output} 2> {log}"
+
+
+rule rseqc_read_distribution:
+	input:
+		bam="results/04_aligned/{sample}.sorted.bam",
+		bed="data/reference/gencode.v50.annotation.bed"
+	output:
+		"results/07_rseqc/read_distribution/{sample}.read_distribution.txt"
+	log:
+		"logs/rseqc/{sample}.read_distribution.log"
+	conda:
+		"envs/rseqc.yaml"
+	shell:
+		"read_distribution.py -r {input.bed} -i {input.bam} > {output} 2> {log}"
