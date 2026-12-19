@@ -18,8 +18,10 @@ rule all:
 		expand("results/04_aligned/{sample}.sorted.bam.bai", sample=SAMPLES),
 		"results/05_counts/gene_counts.txt",
 		"results/05_counts/gene_counts.txt.summary",
-		"results/00_index/kallisto/transcript.idx"
-`
+		"results/00_index/kallisto/transcript.idx",
+		expand("results/06_kallisto/{sample}/abundance.tsv", sample=SAMPLES)
+
+
 rule fastQC_raw:
 	input:
 		r1="data/raw/{sample}_1.fastq.gz",
@@ -158,10 +160,15 @@ rule kallisto_quant:
 		r1_fastp="results/02_trimmed/{sample}_1.trimmed.fastq.gz",
 		r2_fastp="results/02_trimmed/{sample}_2.trimmed.fastq.gz"
 	output:
-		abundance
+		abundance="results/06_kallisto/{sample}/abundance.tsv"
+	params:
+		outdir="results/06_kallisto/{sample}"
 	log:
-
-	threads: 4
+		"logs/kallisto/{sample}.quant.log"
+	threads: 2
 	conda:
-
+		"envs/kallisto.yaml"
 	shell:
+		"kallisto quant -t {threads} -i {input.index} -o {params.outdir} {input.r1_fastp} {input.r2_fastp} > {log} 2>&1"
+
+
