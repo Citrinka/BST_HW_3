@@ -11,4 +11,4 @@ set -eo pipefail
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate snakemake
 set -u
-snakemake --cores 4 --software-deployment-method conda
+snakemake --cores 4 --software-deployment-method conda "$@"
