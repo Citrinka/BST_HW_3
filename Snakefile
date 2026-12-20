@@ -30,7 +30,8 @@ rule all:
 		"results/08_deeptools/correlation_heatmap.png",
 		"results/08_deeptools/correlation_matrix.tab",
 		"results/08_deeptools/pca.png",
-		"results/08_deeptools/pca_data.tab"
+		"results/08_deeptools/pca_data.tab",
+		"results/09_multiqc/multiqc_report.html"
 
 
 rule fastQC_raw:
@@ -326,3 +327,29 @@ rule deeptools_plot_pca:
 	shell:
 		"plotPCA -in {input.npz} --transpose -o {output.plot} --outFileNameData {output.data} > {log} 2>&1"
 
+rule multiqc:
+	input:
+		expand("results/01_qc_raw/{sample}_{read}_fastqc.zip", sample=SAMPLES, read=[1, 2]),
+		expand("results/02_trimmed/{sample}.fastp.json", sample=SAMPLES),
+		expand("results/03_qc_trimmed/{sample}_{read}.trimmed_fastqc.zip", sample=SAMPLES, read=[1, 2]),
+		expand("logs/hisat2/{sample}.align.log", sample=SAMPLES),
+		"results/05_counts/gene_counts.txt.summary",
+		expand("logs/kallisto/{sample}.quant.log", sample=SAMPLES),
+		expand("results/07_rseqc/bam_stat/{sample}.bam_stat.txt", sample=SAMPLES),
+		expand("results/07_rseqc/infer_experiment/{sample}.infer_experiment.txt", sample=SAMPLES),
+		expand("results/07_rseqc/read_distribution/{sample}.read_distribution.txt", sample=SAMPLES),
+		expand("results/07_rseqc/inner_distance/{sample}.inner_distance_freq.txt", sample=SAMPLES),
+		expand("results/07_rseqc/gene_body_coverage/{sample}.geneBodyCoverage.txt", sample=SAMPLES),
+		"results/08_deeptools/correlation_matrix.tab",
+		"results/08_deeptools/pca_data.tab"
+	output:
+		html="results/09_multiqc/multiqc_report.html"
+	params:
+		outdir="results/09_multiqc",
+		dirs="results/01_qc_raw results/02_trimmed results/03_qc_trimmed results/05_counts results/06_kallisto results/07_rseqc results/08_deeptools logs/hisat2 logs/kallisto"
+	log:
+		"logs/multiqc/multiqc.log"
+	conda:
+		"envs/multiqc.yaml"
+	shell:
+		"multiqc {params.dirs} -o {params.outdir} -n multiqc_report.html -f > {log} 2>&1"
