@@ -23,8 +23,8 @@ rule all:
 		expand("results/07_rseqc/bam_stat/{sample}.bam_stat.txt", sample=SAMPLES),
 		"data/reference/gencode.v50.annotation.bed",
 		expand("results/07_rseqc/infer_experiment/{sample}.infer_experiment.txt", sample=SAMPLES),
-		expand("results/07_rseqc/read_distribution/{sample}.read_distribution.txt", sample=SAMPLES)
-
+		expand("results/07_rseqc/read_distribution/{sample}.read_distribution.txt", sample=SAMPLES),
+		expand("results/07_rseqc/gene_body_coverage/{sample}.geneBodyCoverage.txt", sample=SAMPLES)
 
 rule fastQC_raw:
 	input:
@@ -231,3 +231,38 @@ rule rseqc_read_distribution:
 		"envs/rseqc.yaml"
 	shell:
 		"read_distribution.py -r {input.bed} -i {input.bam} > {output} 2> {log}"
+
+
+rule rseqc_gene_body_coverage:
+	input:
+		bam="results/04_aligned/{sample}.sorted.bam",
+		bai="results/04_aligned/{sample}.sorted.bam.bai",
+		bed="data/reference/gencode.v50.annotation.bed"
+	output:
+		txt="results/07_rseqc/gene_body_coverage/{sample}.geneBodyCoverage.txt"
+	params:
+		prefix="results/07_rseqc/gene_body_coverage/{sample}"
+	log:
+		"logs/rseqc/{sample}.gene_body_coverage.log"
+	threads: 4
+	conda:
+		"envs/rseqc.yaml"
+	shell:
+		"geneBody_coverage.py -r {input.bed} -i {input.bam} -o {params.prefix} > {log} 2>&1"
+
+
+rule rseqc_inner_distance:
+	input:
+		bam="results/04_aligned/{sample}.sorted.bam",
+		bed="data/reference/gencode.v50.annotation.bed"
+	output:
+		freq="results/07_rseqc/inner_distance/{sample}.inner_distance_freq.txt"
+	params:
+		prefix="results/07_rseqc/inner_distance/{sample}"
+	log:
+		"logs/rseqc/{sample}.inner_distance.log"
+	conda:
+		"envs/rseqc.yaml"
+	shell:
+		"inner_distance.py -r {input.bed} -i {input.bam} -o {params.prefix} > {log} 2>&1"
+
