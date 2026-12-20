@@ -4,3 +4,5 @@ samples:
   - SRR1039518
   - SRR1039520
 
+# žali mėginių read'ai
+reads_dir: "data/raw"
