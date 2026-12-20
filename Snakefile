@@ -25,6 +25,7 @@ rule all:
 		expand("results/07_rseqc/infer_experiment/{sample}.infer_experiment.txt", sample=SAMPLES),
 		expand("results/07_rseqc/read_distribution/{sample}.read_distribution.txt", sample=SAMPLES),
 		expand("results/07_rseqc/gene_body_coverage/{sample}.geneBodyCoverage.txt", sample=SAMPLES)
+		expand("results/07_rseqc/inner_distance/{sample}.inner_distance_freq.txt", sample=SAMPLES)
 
 rule fastQC_raw:
 	input:
