@@ -24,8 +24,14 @@ rule all:
 		"data/reference/gencode.v50.annotation.bed",
 		expand("results/07_rseqc/infer_experiment/{sample}.infer_experiment.txt", sample=SAMPLES),
 		expand("results/07_rseqc/read_distribution/{sample}.read_distribution.txt", sample=SAMPLES),
-		expand("results/07_rseqc/gene_body_coverage/{sample}.geneBodyCoverage.txt", sample=SAMPLES)
-		expand("results/07_rseqc/inner_distance/{sample}.inner_distance_freq.txt", sample=SAMPLES)
+		expand("results/07_rseqc/gene_body_coverage/{sample}.geneBodyCoverage.txt", sample=SAMPLES),
+		expand("results/07_rseqc/inner_distance/{sample}.inner_distance_freq.txt", sample=SAMPLES),
+		"results/08_deeptools/bam_summary.npz",
+		"results/08_deeptools/correlation_heatmap.png",
+		"results/08_deeptools/correlation_matrix.tab",
+		"results/08_deeptools/pca.png",
+		"results/08_deeptools/pca_data.tab"
+
 
 rule fastQC_raw:
 	input:
@@ -234,18 +240,26 @@ rule rseqc_read_distribution:
 		"read_distribution.py -r {input.bed} -i {input.bam} > {output} 2> {log}"
 
 
+rule bed_subsample:
+	input:
+		bed="data/reference/gencode.v50.annotation.bed"
+	output:
+		bed="data/reference/gencode.v50.annotation.every30th.bed"
+	shell:
+		"sed -n '0~30p' {input.bed} > {output.bed}"
+
+
 rule rseqc_gene_body_coverage:
 	input:
 		bam="results/04_aligned/{sample}.sorted.bam",
 		bai="results/04_aligned/{sample}.sorted.bam.bai",
-		bed="data/reference/gencode.v50.annotation.bed"
+		bed="data/reference/gencode.v50.annotation.every30th.bed"
 	output:
 		txt="results/07_rseqc/gene_body_coverage/{sample}.geneBodyCoverage.txt"
 	params:
 		prefix="results/07_rseqc/gene_body_coverage/{sample}"
 	log:
 		"logs/rseqc/{sample}.gene_body_coverage.log"
-	threads: 4
 	conda:
 		"envs/rseqc.yaml"
 	shell:
@@ -266,4 +280,49 @@ rule rseqc_inner_distance:
 		"envs/rseqc.yaml"
 	shell:
 		"inner_distance.py -r {input.bed} -i {input.bam} -o {params.prefix} > {log} 2>&1"
+
+
+rule deeptools_multibamsummary:
+	input:
+		bams=expand("results/04_aligned/{sample}.sorted.bam", sample=SAMPLES),
+		bais=expand("results/04_aligned/{sample}.sorted.bam.bai", sample=SAMPLES)
+	output:
+		npz="results/08_deeptools/bam_summary.npz"
+	log:
+		"logs/deeptools/multibamsummary.log"
+	threads: 4
+	conda:
+		"envs/deeptools.yaml"
+	shell:
+		"multiBamSummary bins --bamfiles {input.bams} --smartLabels -p {threads} "
+		"-o {output.npz} > {log} 2>&1"
+
+
+rule deeptools_plot_correlation:
+	input:
+		npz="results/08_deeptools/bam_summary.npz"
+	output:
+		plot="results/08_deeptools/correlation_heatmap.png",
+		matrix="results/08_deeptools/correlation_matrix.tab"
+	log:
+		"logs/deeptools/plotcorrelation.log"
+	conda:
+		"envs/deeptools.yaml"
+	shell:
+		"plotCorrelation -in {input.npz} --corMethod spearman --whatToPlot heatmap "
+		"--skipZeros --plotNumbers -o {output.plot} --outFileCorMatrix {output.matrix} > {log} 2>&1"
+
+
+rule deeptools_plot_pca:
+	input:
+		npz="results/08_deeptools/bam_summary.npz"
+	output:
+		plot="results/08_deeptools/pca.png",
+		data="results/08_deeptools/pca_data.tab"
+	log:
+		"logs/deeptools/plotpca.log"
+	conda:
+		"envs/deeptools.yaml"
+	shell:
+		"plotPCA -in {input.npz} --transpose -o {output.plot} --outFileNameData {output.data} > {log} 2>&1"
 
